@@ -1,0 +1,25 @@
+# Rust / Cargo build outputs
+/target
+/src-tauri/target
+*.old
+*.part
+
+# Node / Frontend
+/node_modules
+/dist
+
+# Release staging artifacts
+/release-artifacts
+
+# Tauri generated schemas
+/src-tauri/gen/schemas
+
+# Local agent / editor metadata
+.agent/
+.vscode/
+.idea/
+
+# OS & Logs
+*.log
+.DS_Store
+Thumbs.db

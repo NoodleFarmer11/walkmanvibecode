@@ -1,0 +1,37 @@
+[package]
+name = "walkman-studio-unofficial"
+version = "2.2.0"
+edition = "2021"
+description = "WalkMan Studio Unofficial — Desktop DAC & Parametric EQ Studio for TRN Black Pearl & WalkPlay DACs"
+
+[lib]
+name = "walkman_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+walkplay-core = { path = "../crates/walkplay-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+rustfft = "6"
+wasapi = "0.17"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "native-tls"] }
+sha2 = "0.11"
+winreg = "0.56"
+windows = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+] }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Threading",
+] }

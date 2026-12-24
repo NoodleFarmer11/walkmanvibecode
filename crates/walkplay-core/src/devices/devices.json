@@ -1,0 +1,294 @@
+[
+  {
+    "id": "trn-black-pearl",
+    "name": "TRN Black Pearl",
+    "vendor": "TRN",
+    "vid": 13058,
+    "pid": 17384,
+    "bands": 10,
+    "band_len": 33,
+    "write_sequence": "trn",
+    "design_rate_hz": 96000.0,
+    "shelf_q_scale": 1.4142135623730951,
+    "wrap_q30": true,
+    "q_shelf_fallback": true,
+    "gain_min": -12.0,
+    "gain_max": 10.0,
+    "q_min": 0.1,
+    "q_max": 10.0,
+    "preamp_min": -30,
+    "preamp_max": 0,
+    "preamp_whole_db": true,
+    "requires_headphones_for_usb": true,
+    "notes": "Dual CS43131 + CB5100 (WalkPlay Scheme 16). Must have headphones plugged in to enumerate over USB.",
+    "settings": [
+      {
+        "id": "dac-filter",
+        "label": "DAC Filter",
+        "writable": true,
+        "options": ["FAST-LL", "FAST-PC", "SLOW-LL", "SLOW-PC", "NON-OS"],
+        "min": 0,
+        "max": 4
+      },
+      {
+        "id": "work-mode",
+        "label": "Amp Mode",
+        "writable": true,
+        "options": ["Class-H", "Class-AB"],
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "gain-mode",
+        "label": "Output Gain",
+        "writable": true,
+        "options": ["Low", "High"],
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "balance",
+        "label": "Channel Balance",
+        "writable": true,
+        "options": [],
+        "min": -15,
+        "max": 15
+      },
+      {
+        "id": "mic",
+        "label": "Mic Gain",
+        "writable": false,
+        "options": [],
+        "min": -15,
+        "max": 15
+      }
+    ]
+  },
+  {
+    "id": "crinear-protocol-micro",
+    "name": "CrinEar Protocol Micro",
+    "vendor": "CrinEar",
+    "vid": 13058,
+    "pid": 49679,
+    "bands": 8,
+    "band_len": 24,
+    "write_sequence": "walk_play_added",
+    "design_rate_hz": 96000.0,
+    "shelf_q_scale": 1.0,
+    "wrap_q30": true,
+    "q_shelf_fallback": false,
+    "gain_min": -12.0,
+    "gain_max": 12.0,
+    "q_min": 0.1,
+    "q_max": 10.0,
+    "preamp_min": -12,
+    "preamp_max": 0,
+    "preamp_whole_db": true,
+    "requires_headphones_for_usb": false,
+    "notes": "WalkPlay Scheme 11 (8-band PEQ).",
+    "settings": [
+      {
+        "id": "mic",
+        "label": "Mic Gain",
+        "writable": false,
+        "options": [],
+        "min": -15,
+        "max": 15
+      }
+    ]
+  },
+  {
+    "id": "crinear-protocol-max",
+    "name": "CrinEar Protocol Max",
+    "vendor": "CrinEar",
+    "vid": 13058,
+    "pid": 49678,
+    "bands": 10,
+    "band_len": 24,
+    "write_sequence": "walk_play_added",
+    "design_rate_hz": 96000.0,
+    "shelf_q_scale": 1.0,
+    "wrap_q30": true,
+    "q_shelf_fallback": false,
+    "gain_min": -12.0,
+    "gain_max": 12.0,
+    "q_min": 0.1,
+    "q_max": 10.0,
+    "preamp_min": -20,
+    "preamp_max": 0,
+    "preamp_whole_db": true,
+    "requires_headphones_for_usb": false,
+    "notes": "WalkPlay 10-band PEQ with full DAC settings and writable mic gain.",
+    "settings": [
+      {
+        "id": "dac-filter",
+        "label": "DAC Filter",
+        "writable": true,
+        "options": ["FAST-LL", "FAST-PC", "SLOW-LL", "SLOW-PC", "NON-OS"],
+        "min": 0,
+        "max": 4
+      },
+      {
+        "id": "work-mode",
+        "label": "Amp Mode",
+        "writable": true,
+        "options": ["Class-H", "Class-AB"],
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "gain-mode",
+        "label": "Output Gain",
+        "writable": true,
+        "options": ["Low", "High"],
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "balance",
+        "label": "Channel Balance",
+        "writable": true,
+        "options": [],
+        "min": -15,
+        "max": 15
+      },
+      {
+        "id": "mic",
+        "label": "Mic Gain",
+        "writable": true,
+        "options": [],
+        "min": -15,
+        "max": 15
+      }
+    ]
+  },
+  {
+    "id": "tanchjim-space-ii",
+    "name": "Tanchjim Space II",
+    "vendor": "Tanchjim",
+    "vid": 13058,
+    "pid": 4713,
+    "bands": 10,
+    "band_len": 24,
+    "write_sequence": "walk_play_added",
+    "design_rate_hz": 96000.0,
+    "shelf_q_scale": 1.0,
+    "wrap_q30": true,
+    "q_shelf_fallback": false,
+    "gain_min": -12.0,
+    "gain_max": 12.0,
+    "q_min": 0.1,
+    "q_max": 10.0,
+    "preamp_min": -20,
+    "preamp_max": 0,
+    "preamp_whole_db": true,
+    "requires_headphones_for_usb": false,
+    "notes": "Supports DRE toggle, hardware volume (0..60), and Class-AB/Class-H.",
+    "settings": [
+      {
+        "id": "dac-filter",
+        "label": "DAC Filter",
+        "writable": true,
+        "options": ["FAST-LL", "FAST-PC", "SLOW-LL", "SLOW-PC", "NON-OS"],
+        "min": 0,
+        "max": 4
+      },
+      {
+        "id": "work-mode",
+        "label": "Amp Mode",
+        "writable": true,
+        "options": ["Class-AB", "Class-H"],
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "gain-mode",
+        "label": "Output Gain",
+        "writable": true,
+        "options": ["Low", "High"],
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "balance",
+        "label": "Channel Balance",
+        "writable": true,
+        "options": [],
+        "min": -15,
+        "max": 15
+      },
+      {
+        "id": "dre",
+        "label": "DRE",
+        "writable": true,
+        "options": ["OFF", "ON"],
+        "min": 0,
+        "max": 1
+      },
+      {
+        "id": "volume",
+        "label": "Hardware Volume",
+        "writable": true,
+        "options": [],
+        "min": 0,
+        "max": 60
+      },
+      {
+        "id": "mic",
+        "label": "Mic Gain",
+        "writable": true,
+        "options": [],
+        "min": -15,
+        "max": 15
+      }
+    ]
+  },
+  {
+    "id": "epz-tp65",
+    "name": "EPZ TP65",
+    "vendor": "EPZ",
+    "vid": 13058,
+    "pid": 17385,
+    "bands": 10,
+    "band_len": 24,
+    "write_sequence": "tp65_ram_only",
+    "design_rate_hz": 96000.0,
+    "shelf_q_scale": 1.0,
+    "wrap_q30": true,
+    "q_shelf_fallback": false,
+    "gain_min": -12.0,
+    "gain_max": 12.0,
+    "q_min": 0.1,
+    "q_max": 10.0,
+    "preamp_min": -12,
+    "preamp_max": 0,
+    "preamp_whole_db": true,
+    "requires_headphones_for_usb": false,
+    "notes": "RAM-apply guard enabled: only changed bands + TEMP_WRITE apply sent.",
+    "settings": []
+  },
+  {
+    "id": "generic-walkplay",
+    "name": "Generic WalkPlay DAC",
+    "vendor": "WalkPlay",
+    "vid": 13058,
+    "pid": 0,
+    "bands": 8,
+    "band_len": 24,
+    "write_sequence": "walk_play_added",
+    "design_rate_hz": 96000.0,
+    "shelf_q_scale": 1.0,
+    "wrap_q30": true,
+    "q_shelf_fallback": false,
+    "gain_min": -12.0,
+    "gain_max": 10.0,
+    "q_min": 0.1,
+    "q_max": 10.0,
+    "preamp_min": -12,
+    "preamp_max": 0,
+    "preamp_whole_db": true,
+    "requires_headphones_for_usb": false,
+    "notes": "Fallback safe profile for unrecognized WalkPlay VID 0x3302 USB DACs.",
+    "settings": []
+  }
+]
