@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">WalkMan Studio</string>
+    <string name="tile_bypass_label">DAC EQ Bypass</string>
+</resources>

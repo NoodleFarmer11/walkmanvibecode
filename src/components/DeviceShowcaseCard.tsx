@@ -40,15 +40,15 @@ export default function DeviceShowcaseCard({
     : null;
 
   return (
-    <section className="rounded-xl bg-[#1A1610] border border-[#2B2319] p-5 flex flex-col items-center justify-between flex-1 min-h-[260px] gap-3">
+    <section className="rounded-xl bg-[#1A1610] border border-[#2B2319] p-4 flex flex-col items-center justify-between flex-1 min-h-0 overflow-hidden gap-2.5">
       {/* Studio Product Showcase */}
-      <div className="flex-1 flex items-center justify-center w-full min-h-[150px] py-1">
+      <div className="relative flex-1 min-h-[108px] w-full flex items-center justify-center overflow-hidden px-3 py-1">
         {isTrn ? (
           <img
             src={trnBlackPearlImg}
             alt="TRN Black Pearl Dual CS43131"
             draggable={false}
-            className="w-full max-w-[235px] max-h-[240px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.72)] select-none"
+            className="h-full w-auto max-w-full max-h-[190px] object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.68)] select-none"
           />
         ) : (
           <div className="w-32 h-20 rounded-xl bg-[#120F0B] border border-[#342A1E] flex flex-col items-center justify-center gap-1 shadow-xl">
@@ -59,7 +59,7 @@ export default function DeviceShowcaseCard({
       </div>
 
       {/* Centered Model Identity & Live Audio Format */}
-      <div className="text-center space-y-1.5 w-full">
+      <div className="shrink-0 relative z-10 text-center space-y-1 w-full">
         <div className="text-sm font-semibold text-[#F3EFE6] tracking-tight">
           {state ? state.profile.name : "TRN Black Pearl"}
         </div>

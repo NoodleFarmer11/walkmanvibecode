@@ -61,12 +61,12 @@ export default function DacSettingsCard({
   const balLabel = bal < 0 ? `L ${Math.abs(bal)}` : bal > 0 ? `R ${bal}` : "0";
 
   return (
-    <section className="rounded-xl bg-[#1A1610] border border-[#2B2319] p-5 space-y-4 shrink-0">
+    <section className="rounded-xl bg-[#1A1610] border border-[#2B2319] p-4 space-y-3 shrink-0 max-h-[58%] overflow-y-auto">
       <h2 className="text-[14px] font-semibold text-[#F3EFE6]">
         {lang === "vi" ? "Cài đặt DAC" : "DAC Settings"}
       </h2>
 
-      <div className="space-y-3.5 text-xs">
+      <div className="space-y-2.5 text-xs">
         {/* Live Windows Endpoint Volume */}
         {endpoint && (
           <div className="space-y-1.5">

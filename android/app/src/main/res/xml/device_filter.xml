@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WalkPlay USB Vendor ID 0x3302 (13058) covers TRN Black Pearl (0x43E8) & siblings -->
+    <usb-device vendor-id="13058" />
+</resources>

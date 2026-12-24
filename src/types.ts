@@ -216,6 +216,18 @@ export interface AutoEqIndexItem {
   eq_url: string;
 }
 
+export interface AutoEqSearchResponse {
+  items: AutoEqIndexItem[];
+  total_indexed: number;
+  from_cache: boolean;
+}
+
+export interface BundleImportResult {
+  presets_added: number;
+  rules_added: number;
+  backups_added: number;
+}
+
 export interface CommunityEqEntry {
   id: string;
   title: string;

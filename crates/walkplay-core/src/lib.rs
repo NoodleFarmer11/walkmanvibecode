@@ -23,7 +23,8 @@ pub use dsp::{
 };
 pub use error::CoreError;
 pub use presets::{
-    compute_sync_diff, match_app_rule, AppRule, BackupSnapshot, Preset, PresetStore, SyncDiffItem,
+    compute_sync_diff, match_app_rule, AppRule, BackupSnapshot, BundleImportResult, Preset,
+    PresetStore, ProfileBundle, SyncDiffItem,
 };
 pub use protocol::{
     HardwareSettingValue, HardwareSettings, SettingWriteResult, VerificationResult, WireStep,

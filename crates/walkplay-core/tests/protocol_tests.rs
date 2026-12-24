@@ -369,3 +369,48 @@ fn autoeq_index_parser_extracts_items_and_searches() {
     assert_eq!(hits.len(), 1);
     assert_eq!(hits[0].name, "Truthear Hexa");
 }
+
+#[test]
+fn profile_bundle_export_import_roundtrip() {
+    use walkplay_core::{AppRule, Preset, PresetStore};
+    let dir_a = std::env::temp_dir().join(format!("walkman_bundle_a_{}", uuid::Uuid::new_v4()));
+    let dir_b = std::env::temp_dir().join(format!("walkman_bundle_b_{}", uuid::Uuid::new_v4()));
+    let store_a = PresetStore::open(dir_a.clone()).unwrap();
+    store_a
+        .save_preset(Preset {
+            id: "bundle-preset-1".to_string(),
+            name: "Bundle Test".to_string(),
+            gear_name: "TRN Conch".to_string(),
+            tags: vec!["test".to_string()],
+            notes: "Cross-platform".to_string(),
+            favorite: true,
+            hotkey: None,
+            preamp_db: -3,
+            bands: default_flat_bands(10),
+            created_at: String::new(),
+            updated_at: String::new(),
+        })
+        .unwrap();
+    store_a
+        .save_app_rule(AppRule {
+            id: "bundle-rule-1".to_string(),
+            exe_name: "tidal.exe".to_string(),
+            preset_id: "bundle-preset-1".to_string(),
+            enabled: true,
+        })
+        .unwrap();
+    let json = store_a.export_bundle().unwrap();
+
+    let store_b = PresetStore::open(dir_b.clone()).unwrap();
+    let res = store_b.import_bundle(&json).unwrap();
+    assert_eq!(res.presets_added, 1);
+    assert_eq!(res.rules_added, 1);
+    // Re-importing the same bundle must be idempotent
+    let res2 = store_b.import_bundle(&json).unwrap();
+    assert_eq!(res2.presets_added, 0);
+    assert_eq!(res2.rules_added, 0);
+    assert!(store_b.list_presets().unwrap().iter().any(|p| p.id == "bundle-preset-1"));
+
+    let _ = std::fs::remove_dir_all(dir_a);
+    let _ = std::fs::remove_dir_all(dir_b);
+}

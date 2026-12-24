@@ -92,6 +92,8 @@ pub fn run() {
             commands::set_autostart,
             commands::search_autoeq_community,
             commands::fetch_autoeq_community_preset,
+            commands::export_profile_bundle,
+            commands::import_profile_bundle,
             commands::walkplay_auth_status,
             commands::walkplay_sign_in,
             commands::walkplay_set_token,

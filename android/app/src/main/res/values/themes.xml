@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.WalkManStudioUnofficial" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#110E0A</item>
+        <item name="android:statusBarColor">#0C0A07</item>
+        <item name="android:navigationBarColor">#0C0A07</item>
+    </style>
+</resources>

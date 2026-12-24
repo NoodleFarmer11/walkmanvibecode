@@ -22,6 +22,7 @@ import {
   AudioEndpointInfo,
   AudioFrame,
   BackupSnapshot,
+  BundleImportResult,
   DeviceFullState,
   DeviceProfile,
   DiscoveredDevice,
@@ -66,6 +67,14 @@ export default function App() {
     return { A: flat, B: flat, C: flat, D: flat };
   });
 
+  // Feature #2: Quick Bass / Treble Tilt Macros
+  const [bassTilt, setBassTilt] = useState<number>(0);
+  const [trebleTilt, setTrebleTilt] = useState<number>(0);
+  const tiltBaseRef = useRef<PeqBand[] | null>(null);
+
+  // Feature #4: Preset Overlay Compare on Graph
+  const [comparePresetId, setComparePresetId] = useState<string | null>(null);
+
   // Undo / Redo
   const [history, setHistory] = useState<EqSnapshot[]>([]);
   const [future, setFuture] = useState<EqSnapshot[]>([]);
@@ -103,7 +112,7 @@ export default function App() {
   });
 
   // OTA updates
-  const [appVersion, setAppVersion] = useState("2.2.0");
+  const [appVersion, setAppVersion] = useState("2.3.0");
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [updateProgress, setUpdateProgress] = useState<UpdateProgressEvent | null>(null);
   const [autoUpdateBanner, setAutoUpdateBanner] = useState(false);
@@ -342,18 +351,57 @@ export default function App() {
     setFuture([]);
   }, [bands, preampDb]);
 
+  const resetTiltAnchor = useCallback(() => {
+    tiltBaseRef.current = null;
+    setBassTilt(0);
+    setTrebleTilt(0);
+  }, []);
+
+  const handleTiltChange = useCallback(
+    (nextBass: number, nextTreble: number) => {
+      if (!tiltBaseRef.current) {
+        tiltBaseRef.current = bands.map((b) => ({ ...b }));
+      }
+      const base = tiltBaseRef.current;
+      const gMin = activeState?.profile.gain_min ?? -12;
+      const gMax = activeState?.profile.gain_max ?? 10;
+      setBassTilt(nextBass);
+      setTrebleTilt(nextTreble);
+      setBands(
+        base.map((b) => {
+          const bw = b.freq_hz <= 90 ? 1.0 : b.freq_hz <= 180 ? 0.65 : b.freq_hz <= 300 ? 0.3 : 0.0;
+          const tw = b.freq_hz >= 8000 ? 1.0 : b.freq_hz >= 4000 ? 0.65 : b.freq_hz >= 2500 ? 0.3 : 0.0;
+          const g = Math.min(Math.max(b.gain_db + nextBass * bw + nextTreble * tw, gMin), gMax);
+          return { ...b, enabled: true, gain_db: Math.round(g * 10) / 10 };
+        })
+      );
+      setDirtyFlash(true);
+      setFlashStatus("idle");
+    },
+    [bands, activeState]
+  );
+
+  const handleResetTilt = useCallback(() => {
+    if (tiltBaseRef.current) {
+      setBands(tiltBaseRef.current.map((b) => ({ ...b })));
+    }
+    resetTiltAnchor();
+  }, [resetTiltAnchor]);
+
   const handleChangeBand = useCallback(
     (idx: number, patch: Partial<PeqBand>, commit = true) => {
+      resetTiltAnchor();
       if (commit && Object.keys(patch).length > 0) pushHistory();
       setBands((prev) => prev.map((b, i) => (i === idx ? { ...b, ...patch } : b)));
       setDirtyFlash(true);
       setFlashStatus("idle");
     },
-    [pushHistory]
+    [pushHistory, resetTiltAnchor]
   );
 
   const handleResetBand = useCallback(
     (idx: number) => {
+      resetTiltAnchor();
       pushHistory();
       setBands((prev) =>
         prev.map((b, i) => (i === idx ? { ...b, enabled: true, filter_type: "PK", gain_db: 0, q: 0.71 } : b))
@@ -361,20 +409,22 @@ export default function App() {
       setDirtyFlash(true);
       setFlashStatus("idle");
     },
-    [pushHistory]
+    [pushHistory, resetTiltAnchor]
   );
 
   const handleSelectSlot = useCallback(
     (next: SlotAb) => {
       if (next === activeSlot) return;
+      resetTiltAnchor();
       setSlots((prev) => ({ ...prev, [activeSlot]: { bands, preampDb } }));
       const target = slots[next];
       setBands(target.bands);
       setPreampDb(target.preampDb);
       setActiveSlot(next);
       setDirtyFlash(true);
+      setFlashStatus("idle");
     },
-    [activeSlot, bands, preampDb, slots]
+    [activeSlot, bands, preampDb, slots, resetTiltAnchor]
   );
 
   const handleAutoPreamp = () => {
@@ -709,8 +759,8 @@ export default function App() {
       />
 
       {/* Full-viewport responsive 2-column studio workspace */}
-      <main className="flex-1 min-h-0 overflow-y-auto px-6 pb-5 pt-1">
-        <div className="w-full h-full min-h-[580px] grid grid-cols-1 lg:grid-cols-[1fr_clamp(300px,22vw,375px)] gap-5">
+      <main className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 pt-1">
+        <div className="w-full h-full min-h-[540px] grid grid-cols-1 lg:grid-cols-[1fr_clamp(290px,22vw,365px)] gap-4">
           {/* Left Dominant Column */}
           <div className="flex flex-col gap-4 h-full min-h-0 min-w-0">
             {(tab === "peq" || tab === "graphic") && (
@@ -723,6 +773,9 @@ export default function App() {
                 showFft={showFft && appSettings.visualizer_enabled}
                 showTarget={showTarget}
                 abOverlay={abOverlay}
+                presets={presets}
+                comparePresetId={comparePresetId}
+                onSelectComparePreset={setComparePresetId}
                 targetCurve={targetCurve}
                 gainMin={gainMin}
                 gainMax={gainMax}
@@ -747,6 +800,8 @@ export default function App() {
                 activeSlot={activeSlot}
                 canUndo={history.length > 0}
                 canRedo={future.length > 0}
+                bassTilt={bassTilt}
+                trebleTilt={trebleTilt}
                 lang={lang}
                 onSelectSlot={handleSelectSlot}
                 onUndo={handleUndo}
@@ -757,6 +812,8 @@ export default function App() {
                   setDirtyFlash(true);
                   setFlashStatus("idle");
                 }}
+                onTiltChange={handleTiltChange}
+                onResetTilt={handleResetTilt}
                 onChangeBand={handleChangeBand}
                 onResetBand={handleResetBand}
               />
@@ -801,6 +858,7 @@ export default function App() {
                 lang={lang}
                 activeState={activeState}
                 onLoadBands={(nextBands, nextPreamp, label) => {
+                  resetTiltAnchor();
                   pushHistory();
                   setBands(nextBands);
                   setPreampDb(nextPreamp);
@@ -1014,6 +1072,7 @@ export default function App() {
           onInstallUpdate={handleInstallUpdate}
           onOpenReleasePage={handleOpenReleasePage}
           onLoadPreset={(p) => {
+            resetTiltAnchor();
             pushHistory();
             const count = activeState?.profile.bands ?? 10;
             setBands(p.bands.slice(0, count).map((b, i) => ({ ...b, index: i })));
@@ -1055,6 +1114,59 @@ export default function App() {
             const code = await invoke<string>("encode_share_code_cmd", { preset: p });
             await navigator.clipboard.writeText(code).catch(() => {});
             showToast("Copied WSP1 share code");
+          }}
+          onGetShareCode={async (p) => {
+            return invoke<string>("encode_share_code_cmd", { preset: p });
+          }}
+          onGetCurrentShareCode={async () => {
+            return invoke<string>("encode_share_code_cmd", {
+              preset: {
+                id: "",
+                name: activePresetName || "Current EQ",
+                gear_name: activeState?.profile.name ?? "TRN Black Pearl",
+                tags: [],
+                notes: "",
+                favorite: false,
+                hotkey: null,
+                preamp_db: preampDb,
+                bands,
+                created_at: "",
+                updated_at: "",
+              },
+            });
+          }}
+          onExportBundle={async () => {
+            try {
+              const json = await invoke<string>("export_profile_bundle");
+              const out = await saveDialog({
+                defaultPath: "walkman-studio-backup.json",
+                filters: [{ name: "JSON Backup Bundle", extensions: ["json"] }],
+              });
+              if (out && typeof out === "string") {
+                await invoke("write_text_file", { path: out, content: json });
+                showToast(lang === "vi" ? "Đã xuất bản sao lưu JSON" : "Exported backup bundle");
+              }
+            } catch (e) {
+              showToast(String(e));
+            }
+          }}
+          onImportBundle={async () => {
+            try {
+              const path = await openDialog({
+                multiple: false,
+                filters: [{ name: "JSON Backup Bundle", extensions: ["json"] }],
+              });
+              if (path && typeof path === "string") {
+                const raw = await invoke<string>("read_text_file", { path });
+                const res = await invoke<BundleImportResult>("import_profile_bundle", { rawJson: raw });
+                refreshLibrary();
+                showToast(
+                  `Imported ${res.presets_added} presets, ${res.rules_added} rules, ${res.backups_added} backups`
+                );
+              }
+            } catch (e) {
+              showToast(String(e));
+            }
           }}
           onImportShareCode={async (code) => {
             try {

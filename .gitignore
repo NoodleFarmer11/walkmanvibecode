@@ -14,6 +14,15 @@
 # Tauri generated schemas
 /src-tauri/gen/schemas
 
+# Android build outputs & signing secrets
+/android/.gradle
+/android/build
+/android/app/build
+/android/local.properties
+/android/keystore.properties
+*.jks
+*.keystore
+
 # Local agent / editor metadata
 .agent/
 .vscode/

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { rbjMagnitudeDb, totalMagnitudeDb } from "../dsp";
-import { FilterType, PeqBand } from "../types";
+import { FilterType, PeqBand, Preset } from "../types";
 
 interface PeqGraphProps {
   bands: PeqBand[];
@@ -11,6 +11,9 @@ interface PeqGraphProps {
   showFft: boolean;
   showTarget: boolean;
   abOverlay?: { bands: PeqBand[]; preampDb: number } | null;
+  presets?: Preset[];
+  comparePresetId?: string | null;
+  onSelectComparePreset?: (id: string | null) => void;
   targetCurve?: [number, number][];
   gainMin: number;
   gainMax: number;
@@ -43,6 +46,9 @@ export default function PeqGraph({
   showFft,
   showTarget,
   abOverlay,
+  presets,
+  comparePresetId,
+  onSelectComparePreset,
   targetCurve,
   gainMin,
   gainMax,
@@ -196,6 +202,28 @@ export default function PeqGraph({
       ctx.restore();
     }
 
+    // Optional Preset Compare overlay (muted sage dashed curve)
+    const comparePreset = comparePresetId
+      ? presets?.find((p) => p.id === comparePresetId)
+      : undefined;
+    if (comparePreset) {
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = "rgba(136, 194, 135, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const samples = Math.max(180, Math.floor(plotW / 3));
+      for (let i = 0; i <= samples; i++) {
+        const x = pad.left + (i / samples) * plotW;
+        const f = xToF(x, w);
+        const y = dbToY(totalMagnitudeDb(comparePreset.bands, comparePreset.preamp_db, f), h);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Selected band subtle response
     const sel = bands[selectedIdx];
     if (sel && sel.enabled && !bypassed && Math.abs(sel.gain_db) > 0.05) {
@@ -278,7 +306,7 @@ export default function PeqGraph({
     });
 
     ctx.restore();
-  }, [bands, preampDb, selectedIdx, bypassed, fftBins, showFft, showTarget, abOverlay, targetCurve, size, hoverIdx]);
+  }, [bands, preampDb, selectedIdx, bypassed, fftBins, showFft, showTarget, abOverlay, presets, comparePresetId, targetCurve, size, hoverIdx]);
 
   const hitTest = (x: number, y: number): number | null => {
     let best: number | null = null;
@@ -386,9 +414,32 @@ export default function PeqGraph({
 
   return (
     <section className="rounded-xl bg-[#1A1610] border border-[#2B2319] p-4 flex flex-col gap-2 flex-[1.08] min-h-[250px]">
-      <div className="flex items-center justify-between text-[11px] shrink-0">
-        <span className="uppercase tracking-wider text-[#9B9080] font-medium">GRAPH</span>
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+        <div className="flex items-center gap-2.5">
+          <span className="uppercase tracking-wider text-[#9B9080] font-medium">GRAPH</span>
+          {comparePresetId && (
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#88C287]">
+              <span className="w-3 border-t border-dashed border-[#88C287]" />
+              {presets?.find((p) => p.id === comparePresetId)?.name ?? "Compare"}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-2.5">
+          {presets && onSelectComparePreset && (
+            <select
+              value={comparePresetId ?? ""}
+              onChange={(e) => onSelectComparePreset(e.target.value || null)}
+              className="px-2 py-0.5 rounded border border-[#2B2319] bg-[#120F0A] text-[10px] font-mono text-[#C8BBA6] outline-none cursor-pointer max-w-[140px]"
+              title="Overlay another preset on graph"
+            >
+              <option value="">Compare: Off</option>
+              {presets.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
           <button
             onClick={onToggleFft}
             className={`px-2 py-0.5 rounded border text-[10px] font-mono transition cursor-pointer ${

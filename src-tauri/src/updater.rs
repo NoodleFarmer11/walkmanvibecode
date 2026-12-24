@@ -16,7 +16,7 @@ pub const GITHUB_REPO: &str = "NoodleFarmer11/walkmanvibecode";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 const LATEST_RELEASE_API: &str =
     "https://api.github.com/repos/NoodleFarmer11/walkmanvibecode/releases/latest";
-const USER_AGENT: &str = "WalkManStudioUnofficial/2.2";
+const USER_AGENT: &str = "WalkManStudioUnofficial/2.3";
 const MIN_PE_SIZE_BYTES: u64 = 1_000_000;
 const PROGRESS_EMIT_STEP_BYTES: u64 = 128 * 1024;
 

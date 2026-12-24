@@ -1,6 +1,6 @@
 use crate::audio_endpoint::{self, AudioEndpointInfo};
 use crate::autostart;
-use crate::community::{self, WalkPlayAuthStatus};
+use crate::community::{self, AutoEqSearchResponse, WalkPlayAuthStatus};
 use crate::hotkeys;
 use crate::state::{AppSettings, AppState};
 use crate::tray;
@@ -12,7 +12,7 @@ use walkplay_core::{
     compute_sync_diff, decode_share_code, default_flat_bands, encode_share_code,
     export_autoeq_text, find_profile_by_id, match_device, optimize_peq_to_target,
     parse_autoeq_text, parse_fr_measurement_text, scan_walkplay_usb_devices, AppRule,
-    AutoEqIndexItem, AutoEqMatchResult, BackupSnapshot, CommunityEqEntry, DeviceFullState,
+    AutoEqMatchResult, BackupSnapshot, BundleImportResult, CommunityEqEntry, DeviceFullState,
     DeviceProfile, DeviceSession, DiscoveredDevice, HidTransport, ImportResult, PeqBand, Preset,
     RealHidTransport, SettingWriteResult, SimHidTransport, StarterIem, SyncDiffItem, TargetCurve,
     VerificationResult, WireLogEntry,
@@ -544,16 +544,22 @@ pub fn set_autostart(state: State<'_, AppState>, enabled: bool) -> Result<AppSet
 }
 
 #[tauri::command]
-pub fn search_autoeq_community(
+pub async fn search_autoeq_community(
     query: String,
     limit: Option<usize>,
     force_refresh: Option<bool>,
-) -> Result<Vec<AutoEqIndexItem>, String> {
-    community::search_autoeq_community(&query, limit.unwrap_or(40), force_refresh.unwrap_or(false))
+) -> Result<AutoEqSearchResponse, String> {
+    let lim = limit.unwrap_or(60);
+    let force = force_refresh.unwrap_or(false);
+    tauri::async_runtime::spawn_blocking(move || {
+        community::search_autoeq_community(&query, lim, force)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn fetch_autoeq_community_preset(
+pub async fn fetch_autoeq_community_preset(
     state: State<'_, AppState>,
     eq_url: String,
 ) -> Result<ImportResult, String> {
@@ -563,7 +569,38 @@ pub fn fetch_autoeq_community_preset(
         .unwrap()
         .as_ref()
         .map(|s| s.profile().clone());
-    community::fetch_autoeq_community_preset(&eq_url, profile.as_ref())
+    tauri::async_runtime::spawn_blocking(move || {
+        community::fetch_autoeq_community_preset(&eq_url, profile.as_ref())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub fn export_profile_bundle(state: State<'_, AppState>) -> Result<String, String> {
+    state
+        .store
+        .lock()
+        .unwrap()
+        .export_bundle()
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn import_profile_bundle(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    raw_json: String,
+) -> Result<BundleImportResult, String> {
+    let res = state
+        .store
+        .lock()
+        .unwrap()
+        .import_bundle(&raw_json)
+        .map_err(|e| e.to_string())?;
+    tray::refresh_tray_menu(&app);
+    hotkeys::register_configured_hotkeys(&app);
+    Ok(res)
 }
 
 #[tauri::command]

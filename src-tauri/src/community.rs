@@ -25,10 +25,17 @@ pub struct WalkPlayAuthStatus {
     pub label: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct AutoEqSearchResponse {
+    pub items: Vec<AutoEqIndexItem>,
+    pub total_indexed: usize,
+    pub from_cache: bool,
+}
+
 fn http_client() -> Result<reqwest::blocking::Client, String> {
     reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(15))
-        .user_agent("WalkManStudioUnofficial/2.2")
+        .user_agent("WalkManStudioUnofficial/2.3")
         .build()
         .map_err(|e| e.to_string())
 }
@@ -100,9 +107,9 @@ pub fn search_autoeq_community(
     query: &str,
     limit: usize,
     force_refresh: bool,
-) -> Result<Vec<AutoEqIndexItem>, String> {
+) -> Result<AutoEqSearchResponse, String> {
     let cache = autoeq_cache_path();
-    let md = if force_refresh || !cache.exists() {
+    let (md, from_cache) = if force_refresh || !cache.exists() {
         let client = http_client()?;
         let text = client
             .get(AUTOEQ_INDEX_URL)
@@ -113,13 +120,19 @@ pub fn search_autoeq_community(
             .text()
             .map_err(|e| e.to_string())?;
         let _ = fs::write(&cache, &text);
-        text
+        (text, false)
     } else {
-        fs::read_to_string(&cache).map_err(|e| e.to_string())?
+        (fs::read_to_string(&cache).map_err(|e| e.to_string())?, true)
     };
 
-    let items = parse_autoeq_index_md(&md);
-    Ok(search_autoeq_index(&items, query, limit.clamp(1, 100)))
+    let all_items = parse_autoeq_index_md(&md);
+    let total_indexed = all_items.len();
+    let items = search_autoeq_index(&all_items, query, limit.clamp(1, 100));
+    Ok(AutoEqSearchResponse {
+        items,
+        total_indexed,
+        from_cache,
+    })
 }
 
 pub fn fetch_autoeq_community_preset(

@@ -79,7 +79,7 @@ export default function HeaderBar({
     : "Apply";
 
   return (
-    <header className="h-14 shrink-0 px-6 flex items-center justify-between gap-4">
+    <header className="h-14 shrink-0 px-5 flex items-center justify-between gap-4">
       {/* Left: LED dot + Device Selector */}
       <div className="relative flex items-center min-w-[180px]" ref={popRef}>
         <button

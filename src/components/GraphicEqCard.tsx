@@ -12,12 +12,16 @@ interface GraphicEqCardProps {
   activeSlot: "A" | "B" | "C" | "D";
   canUndo: boolean;
   canRedo: boolean;
+  bassTilt: number;
+  trebleTilt: number;
   lang: "vi" | "en";
   onSelectSlot: (slot: "A" | "B" | "C" | "D") => void;
   onUndo: () => void;
   onRedo: () => void;
   onAutoPreamp: () => void;
   onPreampChange: (val: number) => void;
+  onTiltChange: (bass: number, treble: number) => void;
+  onResetTilt: () => void;
   onChangeBand: (idx: number, patch: Partial<PeqBand>, commitHistory?: boolean) => void;
   onResetBand: (idx: number) => void;
 }
@@ -144,17 +148,21 @@ export default function GraphicEqCard({
   activeSlot,
   canUndo,
   canRedo,
+  bassTilt,
+  trebleTilt,
   lang,
   onSelectSlot,
   onUndo,
   onRedo,
   onAutoPreamp,
   onPreampChange,
+  onTiltChange,
+  onResetTilt,
   onChangeBand,
   onResetBand,
 }: GraphicEqCardProps) {
   return (
-    <section className="rounded-xl bg-[#1A1610] border border-[#2B2319] p-5 flex flex-col gap-5 flex-1 min-h-[270px]">
+    <section className="rounded-xl bg-[#1A1610] border border-[#2B2319] p-4 flex flex-col gap-3.5 flex-1 min-h-[260px]">
       <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
         <h2 className="text-[15px] font-semibold text-[#F3EFE6] tracking-tight">
           {lang === "vi" ? `Graphic EQ ${bands.length} băng tần` : `${bands.length}-Band Graphic EQ`}
@@ -224,7 +232,7 @@ export default function GraphicEqCard({
 
       {/* ONE clean physical mixer row that scales smoothly on maximize */}
       <div
-        className="grid gap-2 pt-1 pb-1 flex-1 min-h-[205px]"
+        className="grid gap-2 pt-1 pb-1 flex-1 min-h-[180px]"
         style={{ gridTemplateColumns: `repeat(${bands.length}, minmax(0, 1fr))` }}
       >
         {bands.map((b, i) => (
@@ -237,6 +245,52 @@ export default function GraphicEqCard({
             onReset={() => onResetBand(i)}
           />
         ))}
+      </div>
+
+      {/* Quick Bass / Treble Tilt Macros */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#261F16] text-[11px] shrink-0">
+        <div className="flex flex-wrap items-center gap-5">
+          <div className="flex items-center gap-2">
+            <span className="text-[#8E8272]">Sub-Bass</span>
+            <input
+              type="range"
+              min={-4}
+              max={4}
+              step={0.5}
+              value={bassTilt}
+              onChange={(e) => onTiltChange(parseFloat(e.target.value), trebleTilt)}
+              className="hifi-slider w-24"
+            />
+            <span className={`font-mono tabular-nums w-11 ${Math.abs(bassTilt) > 0.05 ? "text-[#F5B82E]" : "text-[#7D7364]"}`}>
+              {bassTilt > 0 ? `+${bassTilt.toFixed(1)}` : bassTilt.toFixed(1)}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-[#8E8272]">Air / Treble</span>
+            <input
+              type="range"
+              min={-4}
+              max={4}
+              step={0.5}
+              value={trebleTilt}
+              onChange={(e) => onTiltChange(bassTilt, parseFloat(e.target.value))}
+              className="hifi-slider w-24"
+            />
+            <span className={`font-mono tabular-nums w-11 ${Math.abs(trebleTilt) > 0.05 ? "text-[#F5B82E]" : "text-[#7D7364]"}`}>
+              {trebleTilt > 0 ? `+${trebleTilt.toFixed(1)}` : trebleTilt.toFixed(1)}
+            </span>
+          </div>
+        </div>
+
+        {(Math.abs(bassTilt) > 0.05 || Math.abs(trebleTilt) > 0.05) && (
+          <button
+            onClick={onResetTilt}
+            className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#14100B] border border-[#32281C] text-[#C8BBA6] hover:text-[#F5B82E] cursor-pointer"
+          >
+            Reset Tilt
+          </button>
+        )}
       </div>
     </section>
   );

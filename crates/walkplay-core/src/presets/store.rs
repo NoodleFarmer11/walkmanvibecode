@@ -43,6 +43,25 @@ pub struct AppRule {
     pub enabled: bool,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProfileBundle {
+    pub version: u32,
+    pub exported_at: String,
+    #[serde(default)]
+    pub presets: Vec<Preset>,
+    #[serde(default)]
+    pub app_rules: Vec<AppRule>,
+    #[serde(default)]
+    pub backups: Vec<BackupSnapshot>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BundleImportResult {
+    pub presets_added: usize,
+    pub rules_added: usize,
+    pub backups_added: usize,
+}
+
 pub fn match_app_rule<'a>(exe_name: &str, rules: &'a [AppRule]) -> Option<&'a AppRule> {
     let target = exe_name.trim().to_ascii_lowercase();
     if target.is_empty() {
@@ -262,6 +281,68 @@ impl PresetStore {
 
     pub fn get_backup(&self, id: &str) -> Result<Option<BackupSnapshot>, CoreError> {
         Ok(self.list_backups()?.into_iter().find(|b| b.id == id))
+    }
+
+    pub fn export_bundle(&self) -> Result<String, CoreError> {
+        let bundle = ProfileBundle {
+            version: 1,
+            exported_at: Utc::now().to_rfc3339(),
+            presets: self.list_presets()?,
+            app_rules: self.list_app_rules()?,
+            backups: self.list_backups()?,
+        };
+        Ok(serde_json::to_string_pretty(&bundle)?)
+    }
+
+    pub fn import_bundle(&self, raw_json: &str) -> Result<BundleImportResult, CoreError> {
+        let bundle: ProfileBundle = serde_json::from_str(raw_json)?;
+        let mut presets = self.list_presets()?;
+        let mut presets_added = 0usize;
+        for mut p in bundle.presets {
+            if p.id.trim().is_empty() {
+                p.id = Uuid::new_v4().to_string();
+            }
+            if !presets.iter().any(|ex| ex.id == p.id) {
+                presets.push(p);
+                presets_added += 1;
+            }
+        }
+        if presets_added > 0 {
+            self.write_presets(&presets)?;
+        }
+
+        let mut rules = self.list_app_rules()?;
+        let mut rules_added = 0usize;
+        for mut r in bundle.app_rules {
+            if r.id.trim().is_empty() {
+                r.id = Uuid::new_v4().to_string();
+            }
+            if !rules.iter().any(|ex| ex.id == r.id) {
+                rules.push(r);
+                rules_added += 1;
+            }
+        }
+        if rules_added > 0 {
+            self.write_app_rules(&rules)?;
+        }
+
+        let existing_backups = self.list_backups()?;
+        let mut backups_added = 0usize;
+        for mut b in bundle.backups {
+            if b.id.trim().is_empty() {
+                b.id = Uuid::new_v4().to_string();
+            }
+            if !existing_backups.iter().any(|ex| ex.id == b.id) {
+                self.save_backup(b)?;
+                backups_added += 1;
+            }
+        }
+
+        Ok(BundleImportResult {
+            presets_added,
+            rules_added,
+            backups_added,
+        })
     }
 
     fn default_presets() -> Vec<Preset> {

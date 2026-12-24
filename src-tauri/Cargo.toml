@@ -1,6 +1,6 @@
 [package]
 name = "walkman-studio-unofficial"
-version = "2.2.0"
+version = "2.3.0"
 edition = "2021"
 description = "WalkMan Studio Unofficial — Desktop DAC & Parametric EQ Studio for TRN Black Pearl & WalkPlay DACs"
 

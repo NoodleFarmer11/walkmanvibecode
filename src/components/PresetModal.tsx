@@ -1,5 +1,17 @@
 import { useState } from "react";
-import { Copy, Download, ExternalLink, RefreshCw, Save, Star, Trash2, X } from "lucide-react";
+import QRCode from "qrcode";
+import {
+  Copy,
+  Download,
+  ExternalLink,
+  FolderUp,
+  QrCode,
+  RefreshCw,
+  Save,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
 import { AppSettings, Preset, UpdateInfo, UpdateProgressEvent } from "../types";
 
 interface PresetModalProps {
@@ -17,7 +29,11 @@ interface PresetModalProps {
   onToggleFavorite: (p: Preset) => void;
   onDeletePreset: (id: string) => void;
   onSharePreset: (p: Preset) => void;
+  onGetShareCode: (p: Preset) => Promise<string>;
+  onGetCurrentShareCode: () => Promise<string>;
   onImportShareCode: (code: string) => void;
+  onExportBundle: () => void;
+  onImportBundle: () => void;
   onSaveSettings: (s: AppSettings) => void;
   onCheckUpdate: () => void;
   onInstallUpdate: (info: UpdateInfo) => void;
@@ -39,7 +55,11 @@ export default function PresetModal({
   onToggleFavorite,
   onDeletePreset,
   onSharePreset,
+  onGetShareCode,
+  onGetCurrentShareCode,
   onImportShareCode,
+  onExportBundle,
+  onImportBundle,
   onSaveSettings,
   onCheckUpdate,
   onInstallUpdate,
@@ -49,7 +69,22 @@ export default function PresetModal({
   const [gear, setGear] = useState("TRN Black Pearl");
   const [hotkey, setHotkey] = useState("");
   const [shareInput, setShareInput] = useState("");
+  const [qrState, setQrState] = useState<{ title: string; code: string; dataUrl: string } | null>(null);
   const [tab, setTab] = useState<"list" | "share" | "settings">(initialTab);
+
+  const showQr = async (title: string, code: string) => {
+    try {
+      const dataUrl = await QRCode.toDataURL(code, {
+        width: 240,
+        margin: 2,
+        color: { dark: "#120F0A", light: "#F3EFE6" },
+      });
+      setQrState({ title, code, dataUrl });
+      setTab("share");
+    } catch {
+      /* ignore */
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
@@ -137,6 +172,16 @@ export default function PresetModal({
                     </button>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
+                        onClick={async () => {
+                          const code = await onGetShareCode(p);
+                          showQr(p.name, code);
+                        }}
+                        className="text-[#8E8272] hover:text-[#F5B82E] cursor-pointer"
+                        title="Show QR Code (Sync to Android)"
+                      >
+                        <QrCode className="w-3.5 h-3.5" />
+                      </button>
+                      <button
                         onClick={() => onSharePreset(p)}
                         className="text-[#8E8272] hover:text-[#F5B82E] cursor-pointer"
                         title="Copy WSP1 Share Code"
@@ -163,12 +208,57 @@ export default function PresetModal({
           )}
 
           {tab === "share" && (
-            <div className="space-y-3">
-              <p className="text-[#9B9080]">
-                {lang === "vi"
-                  ? "Dán mã chia sẻ WSP1:... để nhập nhanh bộ EQ của bạn bè."
-                  : "Paste a WSP1:... share code to load a shared EQ preset."}
-              </p>
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[#9B9080]">
+                  {lang === "vi"
+                    ? "Dán mã WSP1:... hoặc quét mã QR để đồng bộ giữa Windows & Android."
+                    : "Paste a WSP1:... code or generate a QR code to sync with Android."}
+                </p>
+                <button
+                  onClick={async () => {
+                    const code = await onGetCurrentShareCode();
+                    showQr("Current EQ", code);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#251E15] border border-[#4D3D22] text-[#F5B82E] font-medium cursor-pointer"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  {lang === "vi" ? "Tạo QR từ EQ hiện tại" : "Generate Current EQ QR"}
+                </button>
+              </div>
+
+              {qrState && (
+                <div className="rounded-lg bg-[#13100B] border border-[#2B2319] p-4 flex flex-col sm:flex-row items-center gap-4">
+                  <img
+                    src={qrState.dataUrl}
+                    alt={`QR ${qrState.title}`}
+                    className="w-40 h-40 rounded-lg border border-[#3B3123] shrink-0"
+                  />
+                  <div className="space-y-2 text-xs min-w-0 flex-1">
+                    <div className="font-semibold text-[#F3EFE6]">{qrState.title}</div>
+                    <p className="text-[#8E8272]">
+                      {lang === "vi"
+                        ? "Mở WalkMan Studio trên Android → Presets → Quét QR."
+                        : "Open WalkMan Studio on Android → Presets → Scan QR."}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => navigator.clipboard.writeText(qrState.code).catch(() => {})}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#251E15] border border-[#4D3D22] text-[#F5B82E] cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" /> Copy WSP1
+                      </button>
+                      <button
+                        onClick={() => setQrState(null)}
+                        className="px-2.5 py-1 rounded bg-[#1A1610] border border-[#2B2319] text-[#9B9080] cursor-pointer"
+                      >
+                        Hide
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <textarea
                 value={shareInput}
                 onChange={(e) => setShareInput(e.target.value)}
@@ -264,6 +354,33 @@ export default function PresetModal({
                   onChange={(e) => onSaveSettings({ ...appSettings, bypass_hotkey: e.target.value })}
                   className="w-full px-3 py-1.5 rounded-lg bg-[#100D09] border border-[#2B2319] font-mono text-[#F3EFE6] outline-none"
                 />
+              </div>
+
+              <div className="rounded-lg bg-[#13100B] border border-[#261F16] p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-[#F3EFE6] font-medium">
+                    {lang === "vi" ? "Sao lưu & Đồng bộ trọn bộ (.json)" : "Backup & Migrate Bundle (.json)"}
+                  </div>
+                  <div className="text-[11px] text-[#7D7364]">
+                    {lang === "vi"
+                      ? "Xuất / nhập toàn bộ Preset, App Rules & DAC Backups (dùng chung Windows & Android)."
+                      : "Export or import all presets, app rules, and DAC backups across devices."}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={onExportBundle}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#251E15] hover:bg-[#31271B] border border-[#382E20] text-[#E6DDD0] cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Export
+                  </button>
+                  <button
+                    onClick={onImportBundle}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#251E15] hover:bg-[#31271B] border border-[#382E20] text-[#E6DDD0] cursor-pointer"
+                  >
+                    <FolderUp className="w-3.5 h-3.5" /> Import
+                  </button>
+                </div>
               </div>
 
               <div className="rounded-lg bg-[#13100B] border border-[#261F16] p-3.5 space-y-2.5">
